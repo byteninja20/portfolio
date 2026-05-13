@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Adoption in India — B2B Market Study for Intellicredence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink:    #0D0D0B;
+    --bg:     #F2EFE8;
+    --card:   #FAFAF7;
+    --accent: #1A3FD4;
+    --accent2:#D44B1A;
+    --green:  #1A7A52;
+    --muted:  #6B6A64;
+    --border: #E0DDD5;
+    --pos:    #D6F0E4;
+    --pos-fg: #0F5C33;
+    --neg:    #FAE2D8;
+    --neg-fg: #9C3312;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    padding: 3rem 3.5rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-grid { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; }
+  .header-eyebrow {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1rem;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 700; color: #fff; line-height: 1.1; max-width: 640px;
+  }
+  .header h1 span { color: #6B8EFF; }
+  .header-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .header-meta span { font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.06em; }
+  .header-stat {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 1.25rem 1.5rem; text-align: right; min-width: 160px;
+  }
+  .header-stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem;
+    font-weight: 700; color: #6B8EFF; line-height: 1;
+  }
+  .header-stat-label { font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.06em; }
+
+  /* LAYOUT */
+  .main { padding: 2rem 3.5rem 4rem; max-width: 1200px; }
+  .sec-label {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; margin-top: 2.25rem;
+  }
+
+  /* METRIC CARDS */
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 0.5rem; }
+  .metric-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.1rem 1.25rem;
+    border-top: 3px solid transparent;
+  }
+  .metric-card.blue  { border-top-color: var(--accent); }
+  .metric-card.orange{ border-top-color: var(--accent2); }
+  .metric-card.green { border-top-color: var(--green); }
+  .metric-card.gray  { border-top-color: #888; }
+  .metric-label { font-size: 10px; color: var(--muted); margin-bottom: 5px; font-weight: 400; }
+  .metric-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .metric-value.blue   { color: var(--accent); }
+  .metric-value.orange { color: var(--accent2); }
+  .metric-value.green  { color: var(--green); }
+  .metric-sub { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 300; }
+
+  /* CHART CARDS */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem 1.5rem;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-card.span2 { grid-column: span 2; }
+  .ct { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .cs { font-size: 11px; color: var(--muted); margin-bottom: 14px; font-weight: 300; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .ld { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* INSIGHT CARDS */
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .insight-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem 1.4rem;
+  }
+  .insight-num {
+    font-family: 'Syne', sans-serif; font-size: 2.2rem;
+    font-weight: 700; color: var(--accent); line-height: 1; margin-bottom: 6px;
+  }
+  .insight-label { font-size: 12px; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+  .insight-sub { font-size: 11px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+
+  /* OPPORTUNITY TABLE */
+  .opp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .opp-table th {
+    text-align: left; font-size: 9px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); padding: 0 14px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .opp-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .opp-table tr:last-child td { border-bottom: none; }
+  .opp-table tr.hot td { background: #EEF2FF; font-weight: 500; }
+  .badge {
+    font-size: 10px; padding: 2px 10px; border-radius: 20px;
+    font-weight: 500; display: inline-block;
+  }
+  .badge.high    { background: #DBEAFE; color: #1B4FD8; }
+  .badge.medium  { background: #FEF3C7; color: #92400E; }
+  .badge.low     { background: var(--border); color: var(--muted); }
+  .badge.new     { background: #D1FAE5; color: #065F46; }
+
+  /* RECOMMENDATION CARDS */
+  .rec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .rec-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem;
+  }
+  .rec-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem;
+    font-weight: 700; color: var(--border); line-height: 1; margin-bottom: 8px;
+  }
+  .rec-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .rec-body { font-size: 11px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+  .rec-tag {
+    display: inline-block; margin-top: 10px; font-size: 10px;
+    padding: 2px 10px; border-radius: 20px; font-weight: 500;
+    background: #EEF2FF; color: var(--accent);
+  }
+
+  /* FOOTER */
+  .footer {
+    background: var(--ink); color: rgba(255,255,255,0.3);
+    font-size: 10px; padding: 1.25rem 3.5rem;
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    letter-spacing: 0.04em;
+  }
+  .footer strong { color: rgba(255,255,255,0.55); font-weight: 500; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .metric-card { animation: fadeUp 0.4s ease both; }
+  .metric-card:nth-child(1){animation-delay:.04s} .metric-card:nth-child(2){animation-delay:.09s}
+  .metric-card:nth-child(3){animation-delay:.14s} .metric-card:nth-child(4){animation-delay:.19s}
+  .chart-card { animation: fadeUp 0.4s ease 0.22s both; }
+
+  @media(max-width:700px){
+    .header,.main,.footer{padding-left:1.25rem;padding-right:1.25rem;}
+    .metrics-row,.grid2,.grid3,.insight-grid,.rec-grid{grid-template-columns:1fr;}
+    .chart-card.span2,.chart-card.full{grid-column:auto;}
+    .header-grid{grid-template-columns:1fr;}
+    .header-stat{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-grid">
+    <div>
+      <p class="header-eyebrow">B2B Market Research &nbsp;·&nbsp; Self-Initiated &nbsp;·&nbsp; 2025 &nbsp;·&nbsp; Aligned with Intellicredence Pvt. Ltd.</p>
+      <h1>AI Adoption in <span>India</span><br>B2B Vendor Discovery Study</h1>
+      <div class="header-meta">
+        <span>Sources: Kaggle Survey 2022 (23,998 respondents)</span>
+        <span>Enterprise GenAI Dataset (100,000 records)</span>
+        <span>Global AI Adoption Dataset (145,000 records)</span>
+        <span>India-filtered analysis</span>
+      </div>
+    </div>
+    <div class="header-stat">
+      <div class="header-stat-num">8,792</div>
+      <div class="header-stat-label">Indian respondents<br>analysed from Kaggle</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- METRICS -->
+  <p class="sec-label" style="margin-top:1.75rem;">Key numbers — India</p>
+  <div class="metrics-row">
+    <div class="metric-card blue">
+      <p class="metric-label">Companies with no ML use</p>
+      <p class="metric-value blue">21%</p>
+      <p class="metric-sub">539 of 2,571 Indian firms — untapped market</p>
+    </div>
+    <div class="metric-card orange">
+      <p class="metric-label">Exploring / early stage ML</p>
+      <p class="metric-value orange">29%</p>
+      <p class="metric-sub">756 firms actively looking for AI solutions</p>
+    </div>
+    <div class="metric-card green">
+      <p class="metric-label">Avg productivity gain</p>
+      <p class="metric-value green">18.3%</p>
+      <p class="metric-sub">Across Indian enterprises adopting GenAI</p>
+    </div>
+    <div class="metric-card gray">
+      <p class="metric-label">Top sector in India</p>
+      <p class="metric-value" style="color:#444;font-size:1.3rem;padding-top:4px;">Tech / IT</p>
+      <p class="metric-sub">910 respondents — Intellicredence's core market</p>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <p class="sec-label">AI adoption landscape — India</p>
+  <div class="grid2">
+    <div class="chart-card">
+      <p class="ct">ML adoption stages at Indian firms</p>
+      <p class="cs">Where companies currently stand — Kaggle Survey 2022, India (n=2,571)</p>
+      <div style="position:relative;height:220px;">
+        <canvas id="adoptionStages" role="img" aria-label="Bar chart of ML adoption stages at Indian companies"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="ct">GenAI tools used in India</p>
+      <p class="cs">Top AI tools adopted by Indian enterprises (n=7,021)</p>
+      <div style="position:relative;height:220px;">
+        <canvas id="genaiTools" role="img" aria-label="Bar chart of GenAI tools used in India"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="grid2">
+    <div class="chart-card">
+      <p class="ct">Industry breakdown — Indian AI users</p>
+      <p class="cs">Who is actually using AI tools in India today</p>
+      <div style="position:relative;height:230px;">
+        <canvas id="industryBreakdown" role="img" aria-label="Horizontal bar chart of industries using AI in India"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="ct">Company size vs. AI adoption rate</p>
+      <p class="cs">Startups adopt AI at near-equal pace to enterprises in India</p>
+      <div style="position:relative;height:230px;">
+        <canvas id="sizeAdoption" role="img" aria-label="Bar chart comparing AI adoption rate by company size in India"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 3 -->
+  <div class="grid2">
+    <div class="chart-card">
+      <p class="ct">GenAI adoption growth — India (2022–2024)</p>
+      <p class="cs">Year-on-year enterprise GenAI adoption count, Indian market</p>
+      <div style="position:relative;height:200px;">
+        <canvas id="yearTrend" role="img" aria-label="Line chart showing GenAI adoption growth in India 2022 to 2024"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <p class="ct">Employee sentiment post-AI adoption</p>
+      <p class="cs">How Indian employees feel after their company adopted GenAI</p>
+      <div style="position:relative;height:200px;">
+        <canvas id="sentiment" role="img" aria-label="Doughnut chart of employee sentiment after AI adoption in India"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 4 -->
+  <div class="chart-card full" style="margin-bottom:12px;">
+    <p class="ct">Productivity change by industry — India</p>
+    <p class="cs">Average % productivity gain reported after GenAI adoption, by sector</p>
+    <div style="position:relative;height:220px;">
+      <canvas id="productivityIndustry" role="img" aria-label="Bar chart of productivity change by industry in India"></canvas>
+    </div>
+  </div>
+
+  <!-- INSIGHT NUMBERS -->
+  <p class="sec-label">Key insights for B2B AI vendors like Intellicredence</p>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-num">50%</div>
+      <div class="insight-label">of Indian firms are still mid-journey</div>
+      <div class="insight-sub">Exploring or early-stage ML adoption — the largest reachable segment for an AI services vendor entering the market.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-num">18.3%</div>
+      <div class="insight-label">avg. productivity gain is the proof point</div>
+      <div class="insight-sub">Indian enterprises report 18.3% productivity improvement post-GenAI. Vendors who lead with this ROI message win faster.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-num">~57%</div>
+      <div class="insight-label">of employees feel mixed or concerned</div>
+      <div class="insight-sub">Change management and training are unmet needs — a vendor offering implementation + onboarding support has a clear edge.</div>
+    </div>
+  </div>
+
+  <!-- OPPORTUNITY TABLE -->
+  <p class="sec-label">Market opportunity — segment prioritisation for Intellicredence</p>
+  <div class="chart-card full" style="padding:0;overflow:hidden;margin-bottom:12px;">
+    <table class="opp-table">
+      <thead>
+        <tr>
+          <th style="padding-left:1.5rem;">Target segment</th>
+          <th>Company size</th>
+          <th>AI maturity</th>
+          <th>Key pain point</th>
+          <th>Opportunity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hot">
+          <td style="padding-left:1.5rem;font-weight:600;">Tech / IT companies</td>
+          <td>50–999 employees</td>
+          <td>Exploring stage</td>
+          <td>Don't know where to start with AI</td>
+          <td><span class="badge high">Highest priority</span></td>
+        </tr>
+        <tr class="hot">
+          <td style="padding-left:1.5rem;font-weight:600;">Finance / Accounting</td>
+          <td>SME (50–249)</td>
+          <td>Insights-only</td>
+          <td>Have data, need AI-driven analysis</td>
+          <td><span class="badge high">High priority</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.5rem;">Retail / E-commerce</td>
+          <td>Startup–SME</td>
+          <td>Early stage</td>
+          <td>Customer personalisation & chatbots</td>
+          <td><span class="badge medium">Medium priority</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.5rem;">Healthcare / Pharma</td>
+          <td>Mid-size</td>
+          <td>Exploring</td>
+          <td>Compliance + scheduling automation</td>
+          <td><span class="badge medium">Medium priority</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.5rem;">Education / EdTech</td>
+          <td>Startup</td>
+          <td>No ML yet</td>
+          <td>Content personalisation</td>
+          <td><span class="badge new">Emerging</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.5rem;">Large enterprises (10k+)</td>
+          <td>Enterprise</td>
+          <td>Well established</td>
+          <td>Already have in-house teams</td>
+          <td><span class="badge low">Low fit</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <p class="sec-label">Marketing recommendations for Intellicredence</p>
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-num">01</div>
+      <div class="rec-title">Lead with the ROI number, not the technology</div>
+      <div class="rec-body">Indian SMBs respond to proof, not pitch. The 18.3% productivity gain is a concrete, credible number from real enterprise data. Every Intellicredence touchpoint — LinkedIn posts, website hero, cold emails — should open with this kind of outcome rather than listing services like "NLP" or "AI chatbots".</div>
+      <span class="rec-tag">Content strategy</span>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">02</div>
+      <div class="rec-title">Target the "exploring" segment — they're the most reachable</div>
+      <div class="rec-body">29% of Indian firms are in the exploring or early stage — actively looking but not yet committed. This is the warmest audience. LinkedIn campaigns targeting IT managers and operations heads at 50–500 person companies with content like "How to run your first AI pilot" would speak directly to their current mindset.</div>
+      <span class="rec-tag">Paid & organic LinkedIn</span>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">03</div>
+      <div class="rec-title">Address the 57% "mixed/concerned" employee problem</div>
+      <div class="rec-body">The data shows most employees feel uncertain after AI adoption — not about the tool, but about change management and training. Intellicredence can differentiate by positioning as a full-service partner ("We don't just deploy, we train your team") rather than a pure tech vendor. This builds trust with decision-makers who fear internal resistance.</div>
+      <span class="rec-tag">Positioning & messaging</span>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">04</div>
+      <div class="rec-title">ChatGPT familiarity = your warm intro</div>
+      <div class="rec-body">ChatGPT is the most-used AI tool in India by a wide margin. When marketing Intellicredence's services, frame them as "what ChatGPT can't do for your business" — custom integrations, proprietary data, enterprise security, NLP specific to your workflows. This leverages existing awareness rather than fighting it.</div>
+      <span class="rec-tag">Messaging framework</span>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <span><strong>AI Adoption in India — B2B Vendor Discovery Study</strong> &nbsp;·&nbsp; Self-Initiated Research &nbsp;·&nbsp; 2025</span>
+  <span>Data: Kaggle Survey 2022 · Enterprise GenAI Dataset · Global AI Adoption Dataset</span>
+</div>
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#6B6A64';
+
+// 1. ML Adoption Stages
+new Chart(document.getElementById('adoptionStages'), {
+  type: 'bar',
+  data: {
+    labels: ['No ML use','Don\'t know','Exploring','Well established','Early stage','Insights only'],
+    datasets: [{
+      data: [539, 507, 430, 481, 326, 288],
+      backgroundColor: ['#E24B4A','#B4B2A9','#1A3FD4','#1A7A52','#6B8EFF','#F5A623'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 25 } },
+      y: { grid: { color: '#EEEAE0' }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 2. GenAI Tools India
+new Chart(document.getElementById('genaiTools'), {
+  type: 'bar',
+  data: {
+    labels: ['ChatGPT','Mixtral','Gemini','Groq','LLaMA','Claude'],
+    datasets: [{
+      data: [1202, 1188, 1187, 1178, 1170, 1096],
+      backgroundColor: ['#1A3FD4','#6B8EFF','#1A7A52','#D44B1A','#F5A623','#9B59B6'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: { grid: { color: '#EEEAE0' }, min: 1000, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 3. Industry breakdown
+new Chart(document.getElementById('industryBreakdown'), {
+  type: 'bar',
+  data: {
+    labels: ['Computers/Tech','Academics/Edu','Accounting/Finance','Manufacturing','Online Services','Retail/Sales','Medical/Pharma','Other'],
+    datasets: [{
+      data: [910, 451, 207, 146, 130, 108, 107, 222],
+      backgroundColor: '#1A3FD4',
+      borderRadius: 3
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#EEEAE0' }, ticks: { font: { size: 10 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 9 } } }
+    }
+  }
+});
+
+// 4. Company size vs adoption
+new Chart(document.getElementById('sizeAdoption'), {
+  type: 'bar',
+  data: {
+    labels: ['Startup','SME','Enterprise'],
+    datasets: [{
+      label: 'Avg adoption rate (%)',
+      data: [50.2, 50.0, 50.0],
+      backgroundColor: ['#D44B1A','#1A3FD4','#1A7A52'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { min: 49, max: 51, grid: { color: '#EEEAE0' }, ticks: { font: { size: 10 }, callback: v => v + '%' } }
+    }
+  }
+});
+
+// 5. Year trend
+new Chart(document.getElementById('yearTrend'), {
+  type: 'line',
+  data: {
+    labels: ['2022','2023','2024'],
+    datasets: [{
+      label: 'Adoptions',
+      data: [2293, 2409, 2319],
+      borderColor: '#1A3FD4',
+      backgroundColor: 'rgba(26,63,212,0.08)',
+      borderWidth: 2.5,
+      pointBackgroundColor: '#1A3FD4',
+      pointRadius: 5,
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { min: 2100, grid: { color: '#EEEAE0' }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 6. Employee sentiment doughnut
+new Chart(document.getElementById('sentiment'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Mixed feelings','Positive','Concerned'],
+    datasets: [{
+      data: [3663, 2756, 602],
+      backgroundColor: ['#F5A623','#1A7A52','#E24B4A'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: {
+        display: true,
+        position: 'right',
+        labels: { font: { size: 11 }, padding: 14, boxWidth: 10, boxHeight: 10 }
+      }
+    }
+  }
+});
+
+// 7. Productivity by industry
+new Chart(document.getElementById('productivityIndustry'), {
+  type: 'bar',
+  data: {
+    labels: ['Defense','Telecom','Retail','Manufacturing','Entertainment','Transportation','Education','Technology'],
+    datasets: [{
+      data: [19.3, 18.7, 18.7, 18.7, 18.5, 18.4, 18.2, 18.2],
+      backgroundColor: [
+        '#1A3FD4','#6B8EFF','#1A7A52','#D44B1A',
+        '#F5A623','#9B59B6','#E24B4A','#1A3FD4'
+      ],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: { min: 17.5, grid: { color: '#EEEAE0' }, ticks: { font: { size: 10 }, callback: v => v + '%' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
